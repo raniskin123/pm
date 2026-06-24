@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <p class="eyebrow">Личный кабинет</p>
+        <h1>Мои {{ EXAM_CONFIG.application_plural }}</h1>
+        <p>Здесь пользователь видит историю своих заявок и может оставить отзыв после изменения статуса администратором.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'application_create' %}">Создать {{ EXAM_CONFIG.application_singular }}</a>
+</section>
+
+<section class="slider" data-slider>
+    <!-- JS ТОЛЬКО ДЛЯ СЛАЙДЕРА: static/js/slider.js -->
+    <div class="slider-window">
+        <img src="{% static 'img/slide1.png' %}" alt="Слайд 1" class="slider-slide active">
+        <img src="{% static 'img/slide2.png' %}" alt="Слайд 2" class="slider-slide">
+        <img src="{% static 'img/slide3.png' %}" alt="Слайд 3" class="slider-slide">
+        <img src="{% static 'img/slide4.png' %}" alt="Слайд 4" class="slider-slide">
+    </div>
+    <button class="slider-btn prev" type="button" data-slider-prev>‹</button>
+    <button class="slider-btn next" type="button" data-slider-next>›</button>
+</section>
+
+<div class="application-list">
+    {% for application in applications %}
+        <article class="card application-card">
+            <div class="application-top">
+                <div>
+                    <h2>{{ application.item.title }}</h2>
+                    <p class="muted">{{ EXAM_CONFIG.date_label }}: {{ application.date|date:'d.m.Y' }}{% if application.time %}, {{ application.time|time:'H:i' }}{% endif %}</p>
+                </div>
+                <span class="status status-{{ application.status }}">{{ application.get_status_display }}</span>
+            </div>
+
+            <div class="info-grid">
+                <p><strong>{{ EXAM_CONFIG.item_singular|capfirst }}:</strong> {{ application.item.category|default:'-' }}</p>
+                <p><strong>Оплата:</strong> {{ application.payment_method }}</p>
+                <p><strong>Создана:</strong> {{ application.created_at|date:'d.m.Y H:i' }}</p>
+                <p><strong>Стоимость:</strong> {{ application.item.price }} рублей</p>
+            </div>
+
+            {% if application.user_comment %}
+                <p class="comment"><strong>Комментарий:</strong> {{ application.user_comment }}</p>
+            {% endif %}
+
+            {% if application.review %}
+                <div class="review-box">
+                    <strong>Ваш отзыв:</strong> {{ application.review.rating }}/5 — {{ application.review.text }}
+                </div>
+            {% elif application.can_review %}
+                <a class="btn btn-secondary" href="{% url 'review_create' application.id %}">Оставить отзыв</a>
+            {% else %}
+                <p class="muted">Отзыв станет доступен после изменения статуса администратором.</p>
+            {% endif %}
+
+            <details class="log-details">
+                <summary>Журнал заявки</summary>
+                <ul>
+                    {% for log in application.logs.all %}
+                        <li>{{ log.created_at|date:'d.m.Y H:i' }} — {{ log.action }}</li>
+                    {% empty %}
+                        <li>Логов пока нет.</li>
+                    {% endfor %}
+                </ul>
+            </details>
+        </article>
+    {% empty %}
+        <div class="card empty-state">
+            <h2>Заявок пока нет</h2>
+            <p>Создайте первую заявку через форму.</p>
+            <a class="btn btn-primary" href="{% url 'application_create' %}">Создать {{ EXAM_CONFIG.application_singular }}</a>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <p class="eyebrow">Администратор</p>
+        <h1>Панель управления</h1>
+        <p>Просмотр заявок, фильтрация, сортировка, смена статуса и журнал действий.</p>
+    </div>
+    <a class="btn btn-secondary" href="{% url 'item_list' %}">CRUD {{ EXAM_CONFIG.item_plural }}</a>
+</section>
+
+<section class="stat-grid">
+    <div class="stat-card">
+        <span>{{ page_obj.paginator.count }}</span>
+        <p>Найдено заявок</p>
+    </div>
+    <div class="stat-card">
+        <span>{{ items_count }}</span>
+        <p>{{ EXAM_CONFIG.item_plural|capfirst }} в каталоге</p>
+    </div>
+    <div class="stat-card">
+        <span>{{ logs|length }}</span>
+        <p>Последних логов</p>
+    </div>
+</section>
+
+<form method="get" class="card filter-form">
+    <div class="form-group">
+        <label>Поиск</label>
+        <input type="text" name="q" value="{{ query }}" placeholder="Логин, e-mail или объект">
+    </div>
+    <div class="form-group">
+        <label>Статус</label>
+        <select name="status">
+            <option value="">Все статусы</option>
+            {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if current_status == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>Сортировка</label>
+        <select name="sort">
+            <option value="-created_at" {% if sort == '-created_at' %}selected{% endif %}>Сначала новые</option>
+            <option value="created_at" {% if sort == 'created_at' %}selected{% endif %}>Сначала старые</option>
+            <option value="date" {% if sort == 'date' %}selected{% endif %}>Дата по возрастанию</option>
+            <option value="-date" {% if sort == '-date' %}selected{% endif %}>Дата по убыванию</option>
+            <option value="status" {% if sort == 'status' %}selected{% endif %}>Статус А–Я</option>
+        </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Применить</button>
+</form>
+
+<section class="table-card">
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Пользователь</th>
+                <th>{{ EXAM_CONFIG.item_singular|capfirst }}</th>
+                <th>Дата</th>
+                <th>Оплата</th>
+                <th>Статус</th>
+                <th>Действие</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for application in page_obj %}
+                <tr>
+                    <td>#{{ application.id }}</td>
+                    <td>{{ application.user.username }}<br><span class="muted">{{ application.user.email }}</span></td>
+                    <td>{{ application.item.title }}</td>
+                    <td>{{ application.date|date:'d.m.Y' }}{% if application.time %}<br>{{ application.time|time:'H:i' }}{% endif %}</td>
+                    <td>{{ application.payment_method }}</td>
+                    <td><span class="status status-{{ application.status }}">{{ application.get_status_display }}</span></td>
+                    <td>
+                        <form method="post" class="status-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="application_id" value="{{ application.id }}">
+                            <select name="status">
+                                {% for value, label in status_choices %}
+                                    <option value="{{ value }}" {% if application.status == value %}selected{% endif %}>{{ label }}</option>
+                                {% endfor %}
+                            </select>
+                            <button class="btn btn-secondary small" type="submit">Сохранить</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7">Заявки не найдены.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+
+{% if page_obj.paginator.num_pages > 1 %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}&q={{ query }}&status={{ current_status }}&sort={{ sort }}">Назад</a>
+        {% endif %}
+        <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}&q={{ query }}&status={{ current_status }}&sort={{ sort }}">Вперёд</a>
+        {% endif %}
+    </div>
+{% endif %}
+
+<section class="section">
+    <div class="section-title">
+        <h2>Журнал заявок</h2>
+        <p>Логирование создания заявок, изменения статуса и отзывов.</p>
+    </div>
+    <div class="card log-card">
+        {% for log in logs %}
+            <div class="log-row">
+                <span>{{ log.created_at|date:'d.m.Y H:i' }}</span>
+                <strong>{{ log.action }}</strong>
+                <p>Заявка #{{ log.application_id }}{% if log.user %}, пользователь: {{ log.user.username }}{% endif %}</p>
+            </div>
+        {% empty %}
+            <p>Логов пока нет.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

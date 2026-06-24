@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="form-page narrow">
+    <div class="card delete-card">
+        <h1>Удалить объект?</h1>
+        <p>Вы действительно хотите удалить «{{ item.title }}»?</p>
+        <form method="post" class="button-row">
+            {% csrf_token %}
+            <button class="btn btn-danger" type="submit">Удалить</button>
+            <a class="btn btn-secondary" href="{% url 'item_list' %}">Отмена</a>
+        </form>
+    </div>
+</section>
+{% endblock %}

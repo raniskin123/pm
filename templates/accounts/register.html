@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="auth-layout wide">
+    <div class="auth-info">
+        <p class="eyebrow">Новый пользователь</p>
+        <h1>Регистрация</h1>
+        <p>Заполните форму. Логин должен быть уникальным, содержать латинские буквы и цифры, минимум 6 символов. Пароль — минимум 8 символов.</p>
+        <!-- МЕНЯТЬ ТУТ: можно заменить этот текст под новую предметную область -->
+    </div>
+
+    <form method="post" class="card form-card">
+        {% csrf_token %}
+        <div class="form-grid">
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <span class="field-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+        </div>
+        {% if form.non_field_errors %}
+            <div class="field-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <button class="btn btn-primary full" type="submit">Зарегистрироваться</button>
+        <p class="center muted">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+    </form>
+</section>
+{% endblock %}

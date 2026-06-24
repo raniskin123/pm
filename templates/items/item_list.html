@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<section class="page-head">
+    <div>
+        <p class="eyebrow">CRUD</p>
+        <h1>Управление: {{ EXAM_CONFIG.item_plural }}</h1>
+        <p>Здесь администратор создаёт, просматривает, изменяет и удаляет объекты каталога.</p>
+    </div>
+    <a class="btn btn-primary" href="{% url 'item_create' %}">Добавить {{ EXAM_CONFIG.item_singular }}</a>
+</section>
+
+<div class="cards-3">
+    {% for item in items %}
+        <article class="card item-card">
+            <div class="badge">{{ item.category|default:'Без категории' }}</div>
+            <h2>{{ item.title }}</h2>
+            <p>{{ item.short_description }}</p>
+            <p class="muted">Стоимость: {{ item.price }} рублей</p>
+            <p class="muted">Лимит/вместимость: {{ item.capacity }}</p>
+            <p>{% if item.is_active %}<span class="status status-approved">Активно</span>{% else %}<span class="status status-new">Скрыто</span>{% endif %}</p>
+            <div class="button-row">
+                <a class="btn btn-secondary small" href="{% url 'item_update' item.id %}">Изменить</a>
+                <a class="btn btn-danger small" href="{% url 'item_delete' item.id %}">Удалить</a>
+            </div>
+        </article>
+    {% empty %}
+        <div class="card empty-state">Объектов пока нет.</div>
+    {% endfor %}
+</div>
+{% endblock %}
